@@ -17,9 +17,11 @@ class Settings:
         o.strip() for o in os.getenv("NEXORA_CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173").split(",") if o.strip()
     ]
 
-    DATABASE_URL: str = os.getenv("DATABASE_URL", f"sqlite:///{(BASE_DIR / 'nexora.db').as_posix()}")
-    UPLOAD_DIR: Path = BASE_DIR / "uploads"
-    REPORTS_DIR: Path = BASE_DIR / "generated_reports"
+    _WRITABLE_DIR: Path = Path("/tmp") if os.getenv("VERCEL") else BASE_DIR
+    DATABASE_URL: str = os.getenv("DATABASE_URL", f"sqlite:///{(_WRITABLE_DIR / 'nexora.db').as_posix()}")
+    UPLOAD_DIR: Path = _WRITABLE_DIR / "uploads"
+    REPORTS_DIR: Path = _WRITABLE_DIR / "generated_reports"
+
 
     ENABLE_DEMO_DATA: bool = os.getenv("ENABLE_DEMO_DATA", "true").lower() == "true"
     STRICT_READ_ONLY: bool = True  # Always enforced at platform level
